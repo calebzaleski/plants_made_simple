@@ -42,6 +42,9 @@ class PlantCreate(BaseModel):
     date_last_fertilized: Optional[date] = None
     fertilizer_frequency: Optional[int] = None
     date_next_fertilized: Optional[date] = None
+    date_last_pruned: Optional[date] = None
+    date_next_pruned: Optional[date] = None
+    pruning_frequency: Optional[int] = None
 
 class PlantUpdate(BaseModel):
     plant_name: Optional[str] = None
@@ -62,6 +65,9 @@ class PlantUpdate(BaseModel):
     date_last_fertilized: Optional[date] = None
     fertilizer_frequency: Optional[int] = None
     date_next_fertilized: Optional[date] = None
+    date_last_pruned: Optional[date] = None
+    date_next_pruned: Optional[date] = None
+    pruning_frequency: Optional[int] = None
 
 class UserUpdate(BaseModel):
     password: str
@@ -94,3 +100,6 @@ class PlantOut(BaseModel):
     fertilizer_frequency: Optional[int] = None
     date_next_fertilized: Optional[date] = None
     model_config = ConfigDict(from_attributes=True)
+    date_last_prune: Optional[date] = None
+    date_next_prune: Optional[date] = None
+    pruning_frequency: Optional[int] = None

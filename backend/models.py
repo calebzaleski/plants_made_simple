@@ -42,7 +42,10 @@ class Plant(Base):
     # Care Needs
     light_needs = Column(String(255))
     fertilizer_needs = Column(String(255))
-    
+
+    date_last_prune = Column(Date)
+    date_next_prune = Column(Date)
+    pruning_frequency = Column(Integer)
     # Dates
     date_acquired = Column(Date)
     date_last_water = Column(Date)

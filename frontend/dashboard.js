@@ -165,6 +165,21 @@ async function repotPlant(plantId) {
     return result;
 }
 
+async function prunePlant(plantId) {
+    const resp = await fetch(`/prune_plant/${plantId}`, {
+        method: "PATCH",
+        headers: { "content-type": "application/json", ...getAuthHeader() }
+    });
+    const result = await resp.json();
+    if (resp.status === 401) {
+            await LogOut();
+            throw new Error("Session expired. Please log in again.");
+        }
+
+        if (!resp.ok) { throw new Error(result.detail || "Failed to repot plant")}
+    return result;
+}
+
 /**
  * POST /create_plant
  * Creates a new plant for the logged-in user.
@@ -407,6 +422,7 @@ function renderTaskList(plants) {
         if (p.date_next_water)      tasks.push({ plantName: p.plant_name, type: "💧 Water",     dateStr: p.date_next_water });
         if (p.date_next_fertilized) tasks.push({ plantName: p.plant_name, type: "🌿 Fertilize", dateStr: p.date_next_fertilized });
         if (p.date_next_pot)        tasks.push({ plantName: p.plant_name, type: "🪴 Re-pot",    dateStr: p.date_next_pot });
+        if (p.date_next_prune)      tasks.push({ plantName: p.plant_name, type: "✂️ Prune",     dateStr: p.date_next_prune});
     });
 
     tasks.sort((a, b) => new Date(a.dateStr) - new Date(b.dateStr));
@@ -441,7 +457,7 @@ const actionSubmitBtn  = document.getElementById("action-modal-submit");
 function openActionModal(action) {
     currentAction = action;
 
-    const titles = { water: "💧 Water a Plant", fertilize: "🌿 Fertilize a Plant", repot: "🪴 Re-pot a Plant" };
+    const titles = { water: "💧 Water a Plant", fertilize: "🌿 Fertilize a Plant", repot: "🪴 Re-pot a Plant", prune: "✂️Prune a Plant"};
     actionModalTitle.textContent = titles[action];
 
     actionPlantList.innerHTML = "";
@@ -477,7 +493,7 @@ actionSubmitBtn?.addEventListener("click", async () => {
     const plantIds = selected.map(el => el.value);
 
     // Map action string → the post.js helper function
-    const actionFns = { water: waterPlant, fertilize: fertilizePlant, repot: repotPlant };
+    const actionFns = { water: waterPlant, fertilize: fertilizePlant, repot: repotPlant, prune: prunePlant };
     const fn = actionFns[currentAction];
     if (!fn) return;
 
@@ -499,6 +515,7 @@ actionSubmitBtn?.addEventListener("click", async () => {
 document.getElementById("quick-water-btn")?.addEventListener("click",     () => openActionModal("water"));
 document.getElementById("quick-fertilize-btn")?.addEventListener("click", () => openActionModal("fertilize"));
 document.getElementById("quick-repot-btn")?.addEventListener("click",     () => openActionModal("repot"));
+document.getElementById("quick-prune-btn")?.addEventListener("click", () => openActionModal("prune"));
 document.getElementById("action-modal-close")?.addEventListener("click",  closeActionModal);
 actionBackdrop?.addEventListener("click", (e) => { if (e.target === actionBackdrop) closeActionModal(); });
 
@@ -525,6 +542,7 @@ async function openEditModal(plantId) {
         document.getElementById("edit-water_frequency").value = plant.water_frequency || "";
         document.getElementById("edit-pot_frequency").value = plant.pot_frequency || "";
         document.getElementById("edit-fertilizer_frequency").value = plant.fertilizer_frequency || "";
+        document.getElementById("edit-prune_frequency").value = plant.pruning_frequency || "";
         document.getElementById("edit-notes").value = plant.notes || "";
         
         editFeedback.textContent = ""; // Clear loading message
@@ -561,6 +579,7 @@ document.getElementById("edit-save-btn")?.addEventListener("click", async () => 
     if (document.getElementById("edit-water_frequency").value) payload.water_frequency = parseInt(document.getElementById("edit-water_frequency").value, 10);
     if (document.getElementById("edit-pot_frequency").value) payload.pot_frequency = parseInt(document.getElementById("edit-pot_frequency").value, 10);
     if (document.getElementById("edit-fertilizer_frequency").value) payload.fertilizer_frequency = parseInt(document.getElementById("edit-fertilizer_frequency").value, 10);
+    if (document.getElementById("edit-prune_frequency").value) payload.pruning_frequency = parseInt(document.getElementById("edit-prune_frequency").value, 10);
 
     const saveBtn = document.getElementById("edit-save-btn");
     saveBtn.textContent = "Saving…";
@@ -609,6 +628,8 @@ function openCreateModal() {
     document.getElementById("create-water_frequency").value = "";
     document.getElementById("create-pot_frequency").value = "";
     document.getElementById("create-fertilizer_frequency").value = "";
+    document.getElementById("create-plant_name").value = "";
+    document.getElementById("create-prune_frequency ").value = "";
     document.getElementById("create-notes").value = "";
     
     // Clear the file input too
@@ -650,6 +671,7 @@ document.getElementById("create-save-btn")?.addEventListener("click", async () =
     if (document.getElementById("create-water_frequency").value) payload.water_frequency = parseInt(document.getElementById("create-water_frequency").value, 10);
     if (document.getElementById("create-pot_frequency").value) payload.pot_frequency = parseInt(document.getElementById("create-pot_frequency").value, 10);
     if (document.getElementById("create-fertilizer_frequency").value) payload.fertilizer_frequency = parseInt(document.getElementById("create-fertilizer_frequency").value, 10);
+    if (document.getElementById("create-prune_frequency").value) payload.pruning_frequency = parseInt(document.getElementById("create-prune_frequency").value, 10);
 
     const saveBtn = document.getElementById("create-save-btn");
     saveBtn.textContent = "Saving…";

@@ -238,6 +238,8 @@ def create_plant(data: schemas.PlantCreate, user: str = Depends(security.get_use
             new_plant.date_next_fertilized = today + timedelta(days=new_plant.fertilizer_frequency)
         if new_plant.pot_frequency and not new_plant.date_next_pot:
             new_plant.date_next_pot = today + timedelta(days=new_plant.pot_frequency)
+        if new_plant.pruning_frequency and not new_plant.date_next_prune:
+            new_plant.date_next_prune = today + timedelta(days=new_plant.pruning_frequency)
 
         username.plants += 1
         new_plant.date_created = date.today()
@@ -278,6 +280,8 @@ def update_plant(data: schemas.PlantUpdate, plant_id: int, user: str = Depends(s
             plant.date_next_fertilized = today + timedelta(days=plant.fertilizer_frequency)
         if plant.pot_frequency and not plant.date_next_pot:
             plant.date_next_pot = today + timedelta(days=plant.pot_frequency)
+        if plant.pruning_frequency and not plant.date_next_prune:
+            plant.date_next_prune = today + timedelta(days=plant.pruning_frequency)
 
         update = data.model_dump(exclude_unset=True)
 
@@ -396,6 +400,27 @@ def pot_plant(plant_id: int, user: str = Depends(security.get_user)):
         plant.date_last_pot = today
         plant.date_next_pot = today + timedelta(days=plant.pot_frequency)
         logger.info(f"repotted plant, next pot at: {plant.date_next_pot}")
+        session.commit()
+
+    except SQLAlchemyError as e:
+        logger.error(f"Database error while fetching plant. Error: {e}")
+        raise fastapi.HTTPException(status_code=500, detail="Database error occurred")
+    except IntegrityError as e:
+        logger.error(f"Failed to fetch plant. Error: {e}")
+        raise fastapi.HTTPException(status_code=404, detail="Plant not found")
+
+
+@app.patch("/prune_plant/{plant_id}")
+def prune_plant(plant_id: int, user: str = Depends(security.get_user)):
+    session = Session()
+    try:
+        plant = session.query(models.Plant).filter_by(plant_id=plant_id, username=user).first()
+        if not plant:
+            raise fastapi.HTTPException(status_code=404, detail="Plant not found")
+        today = date.today()
+        plant.date_last_prune = today
+        plant.date_next_prune = today + timedelta(days=plant.pruning_frequency)
+        logger.info(f"repotted plant, next pot at: {plant.date_next_prune}")
         session.commit()
 
     except SQLAlchemyError as e:
