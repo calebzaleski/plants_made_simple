@@ -143,7 +143,7 @@ def login_user(data: schemas.UserLogin):
             raise fastapi.HTTPException(status_code=401, detail="Invalid username")
             
         if not security.verify_password(data.password, str(user.password)):
-            logger.error(f"Failed to login user, invalid password: {data.password}")
+            logger.error(f"Failed to login user, invalid password for: {data.username}")
             raise fastapi.HTTPException(status_code=401, detail="Invalid username or password")
 
         logger.info(f"Successfully login user: {data.username}")
