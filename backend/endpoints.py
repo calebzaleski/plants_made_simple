@@ -312,7 +312,7 @@ def update_user(data: schemas.UserUpdate, username: str = Depends(security.get_u
             logger.info(f"Username not found: {username}")
             raise fastapi.HTTPException(status_code=404, detail="Username not found")
         if not security.verify_password(data.password, str(user.password)):
-            logger.info(f"Password incorrect: {data.password}")
+            logger.info("Password incorrect for user: %s", username)
             raise fastapi.HTTPException(status_code=401, detail="Invalid password")
 
         new_data = data.model_dump(exclude_unset=True, exclude={'password'})
